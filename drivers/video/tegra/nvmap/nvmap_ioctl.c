@@ -1018,11 +1018,6 @@ int nvmap_ioctl_get_sci_ipc_id(struct file *filp, void __user *arg)
 	if (copy_from_user(&op, arg, sizeof(op)))
 		return -EFAULT;
 
-	if ((op.flags & (PROT_READ | PROT_WRITE)) == 0) {
-		pr_err("Invalid input flags\n");
-		return -EINVAL;
-	}
-
 	handle = nvmap_handle_get_from_id(client, op.handle);
 	if (IS_ERR_OR_NULL(handle))
 		return -ENODEV;
@@ -1179,11 +1174,6 @@ int nvmap_ioctl_dup_handle(struct file *filp, void __user *arg)
 		return -EOPNOTSUPP;
 	}
 #endif /* NVMAP_CONFIG_ENABLE_FOREIGN_BUFFER && NVMAP_CONFIG_HANDLE_AS_ID */
-
-	if ((op.access_flags & (PROT_READ | PROT_WRITE)) == 0) {
-		pr_err("Invalid input flags\n");
-		return -EINVAL;
-	}
 
 	if (is_nvmap_id_ro(client, op.handle, &is_ro) != 0) {
 		pr_err("Handle ID RO check failed\n");
