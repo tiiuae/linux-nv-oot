@@ -3,8 +3,8 @@
 
 #include <linux/notifier.h>
 #include <linux/module.h>
-#include <linux/of_device.h>
 #include <linux/of.h>
+#include <linux/of_device.h>
 #include <linux/platform/tegra/ptp-notifier.h>
 
 static int (*get_systime[MAX_MAC_INSTANCES])(struct net_device *, void *, int);
