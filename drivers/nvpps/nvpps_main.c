@@ -360,7 +360,12 @@ static void tsc_timer_callback(unsigned long data)
 #else /* LINUX_VERSION_CODE >= KERNEL_VERSION(4,15,0) */
 static void tsc_timer_callback(struct timer_list *t)
 {
-	struct nvpps_device_data *pdev_data = (struct nvpps_device_data *)from_timer(pdev_data, t, tsc_timer);
+	struct nvpps_device_data        *pdev_data =
+#if defined(timer_container_of) /* Linux v6.16 */
+		timer_container_of(pdev_data, t, tsc_timer);
+#else
+		from_timer(pdev_data, t, tsc_timer);
+#endif
 #endif /* LINUX_VERSION_CODE < KERNEL_VERSION(4,15,0) */
 	uint32_t tsc_lock_status;
 	tsc_lock_status = readl(pdev_data->tsc_reg_map_base + TSC_LOCKING_STATUS_OFFSET);
@@ -394,7 +399,12 @@ static void nvpps_timer_callback(unsigned long data)
 #else /* LINUX_VERSION_CODE >= KERNEL_VERSION(4,15,0) */
 static void nvpps_timer_callback(struct timer_list *t)
 {
-        struct nvpps_device_data        *pdev_data = (struct nvpps_device_data *)from_timer(pdev_data, t, timer);
+        struct nvpps_device_data        *pdev_data =
+#if defined(timer_container_of) /* Linux v6.16 */
+		timer_container_of(pdev_data, t, timer);
+#else
+		from_timer(pdev_data, t, timer);
+#endif
 #endif /* LINUX_VERSION_CODE < KERNEL_VERSION(4,15,0) */
 	/* get timestamps for this event */
 	nvpps_get_ts(pdev_data, 0);
@@ -449,7 +459,11 @@ static int set_mode(struct nvpps_device_data *pdev_data, u32 mode)
 				if (!pdev_data->only_timer_mode) {
 					if (pdev_data->timer_inited) {
 						pdev_data->timer_inited = false;
+#if defined(NV_TIMER_DELETE_PRESENT) /* Linux v6.15 */
+						timer_delete_sync(&pdev_data->timer);
+#else
 						del_timer_sync(&pdev_data->timer);
+#endif
 					}
 					if (!pdev_data->irq_registered) {
 						/* register IRQ handler */
@@ -1130,7 +1144,11 @@ static int nvpps_remove(struct platform_device *pdev)
 	if (pdev_data) {
 		if (pdev_data->timer_inited) {
 			pdev_data->timer_inited = false;
+#if defined(NV_TIMER_DELETE_PRESENT) /* Linux v6.15 */
+			timer_delete_sync(&pdev_data->timer);
+#else
 			del_timer_sync(&pdev_data->timer);
+#endif
 		}
 		if (pdev_data->mac_base_addr) {
 			devm_iounmap(&pdev->dev, pdev_data->mac_base_addr);
@@ -1138,7 +1156,11 @@ static int nvpps_remove(struct platform_device *pdev)
 				pdev_data->mac_base_addr);
 		}
 		if (pdev_data->support_tsc) {
+#if defined(NV_TIMER_DELETE_PRESENT) /* Linux v6.15 */
+			timer_delete_sync(&pdev_data->tsc_timer);
+#else
 			del_timer_sync(&pdev_data->tsc_timer);
+#endif
 			iounmap(pdev_data->tsc_reg_map_base);
 		}
 		device_destroy(s_nvpps_class, pdev_data->dev->devt);
@@ -1188,6 +1210,17 @@ static const struct of_device_id nvpps_of_table[] = {
 MODULE_DEVICE_TABLE(of, nvpps_of_table);
 #endif /* !NVPPS_NO_DT */
 
+#if defined(NV_PLATFORM_DRIVER_STRUCT_REMOVE_RETURNS_VOID) /* Linux v6.11 */
+static void nvpps_remove_wrapper(struct platform_device *pdev)
+{
+	nvpps_remove(pdev);
+}
+#else
+static int nvpps_remove_wrapper(struct platform_device *pdev)
+{
+	return nvpps_remove(pdev);
+}
+#endif
 
 static struct platform_driver nvpps_plat_driver = {
 	.driver = {
@@ -1198,7 +1231,7 @@ static struct platform_driver nvpps_plat_driver = {
 #endif /* !NVPPS_NO_DT */
 	},
 	.probe = nvpps_probe,
-	.remove = nvpps_remove,
+	.remove = nvpps_remove_wrapper,
 #ifdef CONFIG_PM
 	.suspend = nvpps_suspend,
 	.resume = nvpps_resume,
