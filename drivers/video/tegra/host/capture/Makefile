@@ -8,7 +8,9 @@ ccflags-y += -DCONFIG_TEGRA_HWPM_CAM_PROD
 else ifneq ($(CONFIG_ARCH_TEGRA),y)
 ccflags-y += -DCONFIG_TEGRA_HWPM_CAM_NON_TEGRA
 else
-ccflags-y += -DCONFIG_TEGRA_HWPM_CAM
+# Current capture driver isn't compatible with t234.
+# Workaround that by disabling HWPM-related functionality
+#ccflags-y += -DCONFIG_TEGRA_HWPM_CAM
 endif
 
 nvhost-capture-objs = capture-support.o
