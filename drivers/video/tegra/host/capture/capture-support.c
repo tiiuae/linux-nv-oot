@@ -130,7 +130,8 @@ static int capture_support_probe(struct platform_device *pdev)
 
 	hwpm_ip_ops.ip_dev = (void *)pdev;
 	hwpm_ip_ops.ip_base_address = base_address;
-	if ((strcmp(info->devfs_name, "vi0-thi") == 0U) ||
+	if ((strcmp(info->devfs_name, "vi-thi") == 0U) ||
+		(strcmp(info->devfs_name, "vi0-thi") == 0U) ||
 		(strcmp(info->devfs_name, "vi1-thi") == 0U)) {
 		hwpm_ip_ops.resource_enum = TEGRA_SOC_HWPM_RESOURCE_VI;
 		dev_info(dev,
@@ -184,7 +185,8 @@ static int capture_support_remove(struct platform_device *pdev)
 
 	hwpm_ip_ops.ip_dev = (void *)pdev;
 	hwpm_ip_ops.ip_base_address = base_address;
-	if ((strcmp(info->devfs_name, "vi0-thi") == 0U) ||
+	if ((strcmp(info->devfs_name, "vi-thi") == 0U) ||
+		(strcmp(info->devfs_name, "vi0-thi") == 0U) ||
 		(strcmp(info->devfs_name, "vi1-thi") == 0U)) {
 		hwpm_ip_ops.resource_enum = TEGRA_SOC_HWPM_RESOURCE_VI;
 	} else if ((strcmp(info->devfs_name, "isp-thi") == 0U) ||
@@ -210,48 +212,48 @@ error:
 }
 
 #ifdef CONFIG_TEGRA_HWPM_CAM
-struct nvhost_device_data t264_vi0_thi_info = {
+struct nvhost_device_data t19_isp_thi_info = {
+	.devfs_name   = "isp-thi",
+	.moduleid   = 4, //NVHOST_MODULE_ISP
+};
+
+struct nvhost_device_data t19_vi_thi_info = {
+	.devfs_name		= "vi-thi",
+	.moduleid		= 2, //NVHOST_MODULE_VI,
+};
+
+struct nvhost_device_data t23x_vi0_thi_info = {
 	.devfs_name		= "vi0-thi",
 	.moduleid		= 2, //NVHOST_MODULE_VI,
 };
 
-struct nvhost_device_data t264_vi1_thi_info = {
+struct nvhost_device_data t23x_vi1_thi_info = {
 	.devfs_name		= "vi1-thi",
 	.moduleid		= 3, //NVHOST_MODULE_VI2,
-};
-
-struct nvhost_device_data t264_isp_thi_info = {
-	.devfs_name             = "isp-thi",
-	.moduleid               = 4, //NVHOST_MODULE_ISP
-};
-
-struct nvhost_device_data t264_isp1_thi_info = {
-	.devfs_name             = "isp1-thi",
-	.moduleid               = 5, //NVHOST_MODULE_ISPB
 };
 #endif
 
 static const struct of_device_id capture_support_match[] = {
 #ifdef CONFIG_TEGRA_HWPM_CAM
 	{
+		.name = "isp-thi",
+		.compatible = "nvidia,tegra194-isp-thi",
+		.data = &t19_isp_thi_info,
+	},
+	{
+		.name = "vi-thi",
+		.compatible = "nvidia,tegra194-vi-thi",
+		.data = &t19_vi_thi_info,
+	},
+	{
 		.name = "vi0-thi",
-		.compatible = "nvidia,tegra264-vi-thi",
-		.data = &t264_vi0_thi_info,
+		.compatible = "nvidia,tegra234-vi-thi",
+		.data = &t23x_vi0_thi_info,
 	},
 	{
 		.name = "vi1-thi",
-		.compatible = "nvidia,tegra264-vi-thi",
-		.data = &t264_vi1_thi_info,
-	},
-	{
-		.name = "isp-thi",
-		.compatible = "nvidia,tegra264-isp-thi",
-		.data = &t264_isp_thi_info,
-	},
-	{
-		.name = "isp1-thi",
-		.compatible = "nvidia,tegra264-isp-thi",
-		.data = &t264_isp1_thi_info,
+		.compatible = "nvidia,tegra234-vi-thi",
+		.data = &t23x_vi1_thi_info,
 	},
 #endif
 	{ },
